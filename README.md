@@ -18,7 +18,7 @@ WayMate is an airport ridesharing application that connects passengers traveling
 
 | Component | Technology |
 |---|---|
-| Mobile App | React Native |
+| Mobile App | Android Studio/Kotlin |
 | Backend | Java, Spring Boot |
 | Database | PostgreSQL (Supabase) |
 | Maps & Navigation | Google Maps Platform |
