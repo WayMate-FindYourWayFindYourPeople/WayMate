@@ -1,16 +1,24 @@
 package com.waymate.app.ui.auth.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -22,10 +30,14 @@ import com.waymate.app.ui.components.AuthScreenShell
 import com.waymate.app.ui.components.OtpSegmentedInput
 import com.waymate.app.ui.components.ResendOtpTimer
 import com.waymate.app.ui.components.WayMatePrimaryButton
+import com.waymate.app.ui.components.WayMateStepBadge
 import com.waymate.app.ui.components.WayMateTextField
-import com.waymate.app.ui.theme.CharcoalText
-import com.waymate.app.ui.theme.ErrorRed
-import com.waymate.app.ui.theme.MutedText
+import com.waymate.app.ui.theme.BorderTaupe
+import com.waymate.app.ui.theme.ErrorCrimson
+import com.waymate.app.ui.theme.MutedStoneText
+import com.waymate.app.ui.theme.ObsidianInk
+import com.waymate.app.ui.theme.PureWhiteSurface
+import com.waymate.app.ui.theme.WarmStoneSurface
 import com.waymate.app.ui.theme.WayMateTheme
 
 @Composable
@@ -40,12 +52,15 @@ fun ForgotPasswordScreen(
 ) {
     AuthScreenShell(
         snackbarHostState = snackbarHostState,
-        showMountainHeader = false,
-        onBackClick = onBackClick
+        showHeaderAccent = false,
+        onBackClick = onBackClick,
+        topBarTrailing = {
+            WayMateStepBadge(stepText = "Step 1 of 3")
+        }
     ) {
         AuthHeaderEmblem(
             type = AuthEmblemType.ENVELOPE_QUESTION,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(68.dp)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -53,45 +68,60 @@ fun ForgotPasswordScreen(
         Text(
             text = "Forgot Password?",
             style = MaterialTheme.typography.headlineMedium,
-            color = CharcoalText,
+            color = ObsidianInk,
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Enter your email address and\nwe'll send you an OTP to reset\nyour password.",
+            text = "Enter your registered email address and we'll send an OTP to reset your password.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MutedText,
+            color = MutedStoneText,
             textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        WayMateTextField(
-            value = email,
-            onValueChange = onEmailChange,
-            placeholder = "Email Address",
-            leadingIcon = Icons.Outlined.MailOutline,
-            errorMessage = emailError,
-            keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.Send,
-            onImeAction = onSendOtpClick
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        WayMatePrimaryButton(
-            text = "Send OTP",
-            onClick = onSendOtpClick,
-            isLoading = isLoading,
-            showArrow = true
-        )
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = PureWhiteSurface,
+            border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.75f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+            ) {
+                WayMateTextField(
+                    value = email,
+                    onValueChange = onEmailChange,
+                    label = "Email Address",
+                    placeholder = "name@example.com",
+                    leadingIcon = Icons.Outlined.MailOutline,
+                    errorMessage = emailError,
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Send,
+                    onImeAction = onSendOtpClick
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                WayMatePrimaryButton(
+                    text = "Send OTP",
+                    onClick = onSendOtpClick,
+                    isLoading = isLoading,
+                    showArrow = true
+                )
+            }
+        }
     }
 }
 
 @Composable
 fun VerifyResetOtpScreen(
+    email: String,
     otp: String,
     secondsRemaining: Int,
     isLoading: Boolean,
@@ -104,12 +134,15 @@ fun VerifyResetOtpScreen(
 ) {
     AuthScreenShell(
         snackbarHostState = snackbarHostState,
-        showMountainHeader = false,
-        onBackClick = onBackClick
+        showHeaderAccent = false,
+        onBackClick = onBackClick,
+        topBarTrailing = {
+            WayMateStepBadge(stepText = "Step 2 of 3")
+        }
     ) {
         AuthHeaderEmblem(
             type = AuthEmblemType.ENVELOPE_CHECK,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(68.dp)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -117,55 +150,85 @@ fun VerifyResetOtpScreen(
         Text(
             text = "Verify OTP",
             style = MaterialTheme.typography.headlineMedium,
-            color = CharcoalText,
+            color = ObsidianInk,
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Enter the 6-digit code sent to\nyour email address.",
+            text = "Enter the 6-digit code sent to your email address.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MutedText,
+            color = MutedStoneText,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
-
-        OtpSegmentedInput(
-            otp = otp,
-            onOtpChange = onOtpChange,
-            isError = otpError != null,
-            onComplete = { if (!isLoading) onVerifyClick() }
-        )
-
-        if (otpError != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = otpError,
-                style = MaterialTheme.typography.bodySmall,
-                color = ErrorRed,
-                textAlign = TextAlign.Center
-            )
+        if (email.isNotBlank()) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = WarmStoneSurface,
+                border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.6f))
+            ) {
+                Text(
+                    text = email,
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                    color = ObsidianInk,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
-        ResendOtpTimer(
-            secondsRemaining = secondsRemaining,
-            onResendClick = onResendClick,
-            isLoading = isLoading
-        )
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = PureWhiteSurface,
+            border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.75f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                OtpSegmentedInput(
+                    otp = otp,
+                    onOtpChange = onOtpChange,
+                    isError = otpError != null,
+                    onComplete = { if (!isLoading) onVerifyClick() }
+                )
 
-        Spacer(modifier = Modifier.height(26.dp))
+                if (otpError != null) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = otpError,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ErrorCrimson,
+                        textAlign = TextAlign.Center
+                    )
+                }
 
-        WayMatePrimaryButton(
-            text = "Verify",
-            onClick = onVerifyClick,
-            isLoading = isLoading,
-            enabled = otp.length == 6,
-            showArrow = true
-        )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                ResendOtpTimer(
+                    secondsRemaining = secondsRemaining,
+                    onResendClick = onResendClick,
+                    isLoading = isLoading
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                WayMatePrimaryButton(
+                    text = "Verify",
+                    onClick = onVerifyClick,
+                    isLoading = isLoading,
+                    enabled = otp.length == 6,
+                    showArrow = true
+                )
+            }
+        }
     }
 }
 
@@ -184,65 +247,83 @@ fun ChangePasswordScreen(
 ) {
     AuthScreenShell(
         snackbarHostState = snackbarHostState,
-        showMountainHeader = false,
-        onBackClick = onBackClick
+        showHeaderAccent = false,
+        onBackClick = onBackClick,
+        topBarTrailing = {
+            WayMateStepBadge(stepText = "Step 3 of 3")
+        }
     ) {
         AuthHeaderEmblem(
             type = AuthEmblemType.PADLOCK,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(68.dp)
         )
 
         Spacer(modifier = Modifier.height(14.dp))
 
         Text(
-            text = "Change Password",
+            text = "Reset Password",
             style = MaterialTheme.typography.headlineMedium,
-            color = CharcoalText,
+            color = ObsidianInk,
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Set a new password for your\nWayMate account.",
+            text = "Choose a strong new password for your WayMate account.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MutedText,
+            color = MutedStoneText,
             textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(28.dp))
-
-        WayMateTextField(
-            value = newPassword,
-            onValueChange = onNewPasswordChange,
-            placeholder = "New Password",
-            leadingIcon = Icons.Outlined.Lock,
-            isPassword = true,
-            errorMessage = newPasswordError,
-            imeAction = ImeAction.Next
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        WayMateTextField(
-            value = confirmPassword,
-            onValueChange = onConfirmPasswordChange,
-            placeholder = "Confirm New Password",
-            leadingIcon = Icons.Outlined.Lock,
-            isPassword = true,
-            errorMessage = confirmPasswordError,
-            imeAction = ImeAction.Done,
-            onImeAction = onUpdatePasswordClick
         )
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        WayMatePrimaryButton(
-            text = "Update Password",
-            onClick = onUpdatePasswordClick,
-            isLoading = isLoading,
-            showArrow = true
-        )
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = PureWhiteSurface,
+            border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.75f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp)
+            ) {
+                WayMateTextField(
+                    value = newPassword,
+                    onValueChange = onNewPasswordChange,
+                    label = "New Password",
+                    placeholder = "At least 8 characters",
+                    leadingIcon = Icons.Outlined.Lock,
+                    isPassword = true,
+                    errorMessage = newPasswordError,
+                    imeAction = ImeAction.Next
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                WayMateTextField(
+                    value = confirmPassword,
+                    onValueChange = onConfirmPasswordChange,
+                    label = "Confirm New Password",
+                    placeholder = "Re-enter new password",
+                    leadingIcon = Icons.Outlined.Lock,
+                    isPassword = true,
+                    errorMessage = confirmPasswordError,
+                    imeAction = ImeAction.Done,
+                    onImeAction = onUpdatePasswordClick
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                WayMatePrimaryButton(
+                    text = "Update Password",
+                    onClick = onUpdatePasswordClick,
+                    isLoading = isLoading,
+                    showArrow = true
+                )
+            }
+        }
     }
 }
 
@@ -253,38 +334,38 @@ fun PasswordUpdatedScreen(
 ) {
     AuthScreenShell(
         snackbarHostState = snackbarHostState,
-        showMountainHeader = false,
+        showHeaderAccent = false,
         onBackClick = onBackToLoginClick
     ) {
-        Spacer(modifier = Modifier.height(36.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         AuthHeaderEmblem(
             type = AuthEmblemType.SUCCESS_BADGE,
-            modifier = Modifier.size(92.dp)
+            modifier = Modifier.size(84.dp)
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
         Text(
-            text = "Password Updated!",
+            text = "Password Updated",
             style = MaterialTheme.typography.headlineMedium,
-            color = CharcoalText,
+            color = ObsidianInk,
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Your password has been\nsuccessfully changed.",
+            text = "Your password has been changed and active sessions were revoked for security.",
             style = MaterialTheme.typography.bodyMedium,
-            color = MutedText,
+            color = MutedStoneText,
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(30.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         WayMatePrimaryButton(
-            text = "Back to Login",
+            text = "Back to Sign In",
             onClick = onBackToLoginClick,
             showArrow = true
         )

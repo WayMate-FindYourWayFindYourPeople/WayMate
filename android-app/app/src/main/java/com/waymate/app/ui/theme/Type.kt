@@ -7,12 +7,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 val WayMateWordmarkStyle = TextStyle(
-    fontFamily = FontFamily.Cursive,
-    fontWeight = FontWeight.Bold,
-    fontSize = 48.sp,
-    lineHeight = 54.sp,
-    letterSpacing = 0.5.sp,
-    color = CharcoalText
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.ExtraBold,
+    fontSize = 36.sp,
+    lineHeight = 42.sp,
+    letterSpacing = (-0.8).sp,
+    color = ObsidianInk
 )
 
 val Typography = Typography(
@@ -21,44 +21,52 @@ val Typography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 28.sp,
         lineHeight = 34.sp,
-        letterSpacing = (-0.3).sp,
-        color = CharcoalText
+        letterSpacing = (-0.4).sp,
+        color = ObsidianInk
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
         fontSize = 24.sp,
         lineHeight = 30.sp,
-        letterSpacing = (-0.2).sp,
-        color = CharcoalText
+        letterSpacing = (-0.3).sp,
+        color = ObsidianInk
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.1).sp,
+        color = ObsidianInk
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
         lineHeight = 22.sp,
-        color = CharcoalText
+        color = ObsidianInk
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 22.sp,
-        color = CharcoalText
+        color = ObsidianInk
     ),
     bodyMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         lineHeight = 20.sp,
-        color = MutedText
+        color = MutedStoneText
     ),
     bodySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         fontSize = 12.sp,
         lineHeight = 16.sp,
-        color = MutedText
+        color = SubtleStoneText
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -66,5 +74,13 @@ val Typography = Typography(
         fontSize = 15.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.SansSerif,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.2.sp,
+        color = WarmUmberSecondary
     )
 )

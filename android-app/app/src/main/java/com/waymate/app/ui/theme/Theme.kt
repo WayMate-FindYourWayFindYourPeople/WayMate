@@ -10,27 +10,30 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
 private val WayMateColorScheme = lightColorScheme(
-    primary = ForestGreen,
-    onPrimary = Color.White,
-    primaryContainer = VerifiedSoftBg,
-    onPrimaryContainer = ForestGreenDark,
-    secondary = SageOlive,
-    onSecondary = Color.White,
-    secondaryContainer = CreamSurface,
-    onSecondaryContainer = CharcoalText,
-    tertiary = SageSoft,
-    background = CreamBackground,
-    onBackground = CharcoalText,
-    surface = CreamSurface,
-    onSurface = CharcoalText,
-    surfaceVariant = CreamBackground,
-    onSurfaceVariant = MutedText,
-    outline = BorderWarm,
-    outlineVariant = BorderWarm,
-    error = ErrorRed,
+    primary = ObsidianPrimary,
+    onPrimary = PureWhiteSurface,
+    primaryContainer = WarmLinenContainer,
+    onPrimaryContainer = ObsidianInk,
+    secondary = WarmUmberSecondary,
+    onSecondary = PureWhiteSurface,
+    secondaryContainer = WarmStoneSurface,
+    onSecondaryContainer = DarkUmberInk,
+    tertiary = BronzeAccent,
+    onTertiary = PureWhiteSurface,
+    tertiaryContainer = WarmBeigeSurface,
+    onTertiaryContainer = WarmUmberSecondary,
+    background = WarmCreamBackground,
+    onBackground = ObsidianInk,
+    surface = PureWhiteSurface,
+    onSurface = ObsidianInk,
+    surfaceVariant = WarmStoneSurface,
+    onSurfaceVariant = MutedStoneText,
+    outline = BorderTaupe,
+    outlineVariant = MutedSandSurface,
+    error = ErrorCrimson,
     onError = Color.White,
-    errorContainer = ErrorSoftBg,
-    onErrorContainer = ErrorRed
+    errorContainer = ErrorCrimson.copy(alpha = 0.10f),
+    onErrorContainer = ErrorCrimson
 )
 
 @Composable
@@ -42,6 +45,7 @@ fun WayMateTheme(
         SideEffect {
             val window = (view.context as? Activity)?.window ?: return@SideEffect
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = true
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = true
         }
     }
 

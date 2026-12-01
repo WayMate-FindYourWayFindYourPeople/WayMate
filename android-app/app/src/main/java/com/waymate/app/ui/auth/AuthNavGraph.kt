@@ -22,14 +22,14 @@ import com.waymate.app.ui.auth.screens.AuthEntryScreen
 import com.waymate.app.ui.auth.screens.ChangePasswordScreen
 import com.waymate.app.ui.auth.screens.CreateAccountScreen
 import com.waymate.app.ui.auth.screens.ForgotPasswordScreen
-import com.waymate.app.ui.auth.screens.HomePlaceholderScreen
+import com.waymate.app.ui.auth.screens.HomeScreen
 import com.waymate.app.ui.auth.screens.LoginScreen
 import com.waymate.app.ui.auth.screens.PasswordUpdatedScreen
 import com.waymate.app.ui.auth.screens.VerifyEmailScreen
 import com.waymate.app.ui.auth.screens.VerifyResetOtpScreen
 import com.waymate.app.ui.auth.screens.WelcomeScreen
-import com.waymate.app.ui.theme.CreamBackground
-import com.waymate.app.ui.theme.ForestGreen
+import com.waymate.app.ui.theme.ObsidianPrimary
+import com.waymate.app.ui.theme.WarmCreamBackground
 import kotlinx.coroutines.launch
 
 object AuthRoutes {
@@ -93,10 +93,10 @@ fun WayMateAuthNavHost(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CreamBackground),
+                .background(WarmCreamBackground),
             contentAlignment = Alignment.Center
         ) {
-            CircularProgressIndicator(color = ForestGreen)
+            CircularProgressIndicator(color = ObsidianPrimary)
         }
         return
     }
@@ -206,6 +206,7 @@ fun WayMateAuthNavHost(
 
         composable(AuthRoutes.VERIFY_RESET_OTP) {
             VerifyResetOtpScreen(
+                email = uiState.resetEmail,
                 otp = uiState.resetOtp,
                 secondsRemaining = uiState.resetOtpSecondsLeft,
                 isLoading = uiState.isLoading,
@@ -246,7 +247,7 @@ fun WayMateAuthNavHost(
         }
 
         composable(AuthRoutes.HOME) {
-            HomePlaceholderScreen(
+            HomeScreen(
                 userEmail = uiState.currentUserEmail,
                 userId = uiState.currentUserId,
                 isLoading = uiState.isLoading,
