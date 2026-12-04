@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.MailOutline
 import androidx.compose.material.icons.outlined.VerifiedUser
@@ -56,7 +55,7 @@ import com.waymate.app.ui.theme.WayMateWordmarkStyle
 @Composable
 fun HomeScreen(
     userEmail: String?,
-    userId: String?,
+    isSessionVerified: Boolean,
     isLoading: Boolean,
     snackbarHostState: SnackbarHostState,
     onRefreshSessionClick: () -> Unit,
@@ -155,7 +154,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(22.dp))
 
-        // Session Identity Card backed strictly by /api/auth/me and local AuthSession
+        // Session card backed strictly by /api/auth/me and local AuthSession (raw userId hidden)
         Surface(
             shape = RoundedCornerShape(20.dp),
             color = PureWhiteSurface,
@@ -174,39 +173,38 @@ fun HomeScreen(
                     color = ObsidianInk
                 )
 
-                if (!userEmail.isNullOrBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = WarmStoneSurface,
+                        modifier = Modifier.size(36.dp)
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = WarmStoneSurface,
-                            modifier = Modifier.size(36.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.MailOutline,
-                                contentDescription = null,
-                                tint = WarmUmberSecondary,
-                                modifier = Modifier.padding(8.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "Email",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MutedStoneText
-                            )
-                            Text(
-                                text = userEmail,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                color = ObsidianInk
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Outlined.MailOutline,
+                            contentDescription = null,
+                            tint = WarmUmberSecondary,
+                            modifier = Modifier.padding(8.dp)
+                        )
                     }
-                    HorizontalDivider(color = MutedSandSurface, thickness = 1.dp)
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = if (!userEmail.isNullOrBlank()) "Email" else "Account",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MutedStoneText
+                        )
+                        Text(
+                            text = userEmail?.takeIf { it.isNotBlank() } ?: "Signed in with WayMate",
+                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                            color = ObsidianInk
+                        )
+                    }
                 }
+
+                HorizontalDivider(color = MutedSandSurface, thickness = 1.dp)
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -218,7 +216,7 @@ fun HomeScreen(
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Badge,
+                            imageVector = Icons.Outlined.VerifiedUser,
                             contentDescription = null,
                             tint = WarmUmberSecondary,
                             modifier = Modifier.padding(8.dp)
@@ -227,12 +225,16 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "User ID (/api/auth/me)",
+                            text = "Session Status",
                             style = MaterialTheme.typography.bodySmall,
                             color = MutedStoneText
                         )
                         Text(
-                            text = userId ?: "Tap Verify Session to fetch from server",
+                            text = if (isSessionVerified) {
+                                "Verified with WayMate"
+                            } else {
+                                "Tap Verify Session to confirm"
+                            },
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                             color = ObsidianInk
                         )
@@ -303,7 +305,7 @@ private fun HomeScreenPreview() {
     WayMateTheme {
         HomeScreen(
             userEmail = "traveler@waymate.app",
-            userId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            isSessionVerified = true,
             isLoading = false,
             snackbarHostState = SnackbarHostState(),
             onRefreshSessionClick = {},

@@ -249,7 +249,7 @@ fun WayMateAuthNavHost(
         composable(AuthRoutes.HOME) {
             HomeScreen(
                 userEmail = uiState.currentUserEmail,
-                userId = uiState.currentUserId,
+                isSessionVerified = !uiState.currentUserId.isNullOrBlank(),
                 isLoading = uiState.isLoading,
                 snackbarHostState = snackbarHostState,
                 onRefreshSessionClick = { viewModel.fetchCurrentUserId(silent = false) },
