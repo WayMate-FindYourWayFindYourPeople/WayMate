@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,8 +45,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -69,55 +72,68 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.waymate.app.ui.theme.BorderWarm
-import com.waymate.app.ui.theme.CharcoalText
-import com.waymate.app.ui.theme.CreamBackground
-import com.waymate.app.ui.theme.CreamSurface
-import com.waymate.app.ui.theme.ErrorRed
-import com.waymate.app.ui.theme.ForestGreen
-import com.waymate.app.ui.theme.MutedText
-import com.waymate.app.ui.theme.PlaceholderText
-import com.waymate.app.ui.theme.SageOlive
+import com.waymate.app.ui.theme.BorderTaupe
+import com.waymate.app.ui.theme.DarkUmberInk
+import com.waymate.app.ui.theme.ErrorCrimson
+import com.waymate.app.ui.theme.MutedSandSurface
+import com.waymate.app.ui.theme.MutedStoneText
+import com.waymate.app.ui.theme.ObsidianInk
+import com.waymate.app.ui.theme.ObsidianPrimary
+import com.waymate.app.ui.theme.PureWhiteSurface
+import com.waymate.app.ui.theme.WarmCreamBackground
+import com.waymate.app.ui.theme.WarmLinenContainer
+import com.waymate.app.ui.theme.WarmStoneSurface
+import com.waymate.app.ui.theme.WarmTaupeAccent
+import com.waymate.app.ui.theme.WarmUmberSecondary
 import java.util.Locale
 
 @Composable
 fun AuthScreenShell(
     snackbarHostState: SnackbarHostState,
-    showMountainHeader: Boolean = false,
+    showHeaderAccent: Boolean = false,
     onBackClick: (() -> Unit)? = null,
+    topBarTrailing: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Scaffold(
-        containerColor = CreamBackground,
+        containerColor = WarmCreamBackground,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = {
             SnackbarHost(
                 hostState = snackbarHostState,
-                modifier = Modifier.navigationBarsPadding().imePadding()
-            )
+                modifier = Modifier
+                    .navigationBarsPadding()
+                    .imePadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    containerColor = ObsidianInk,
+                    contentColor = PureWhiteSurface,
+                    actionColor = WarmLinenContainer,
+                    shape = RoundedCornerShape(14.dp)
+                )
+            }
         }
     ) { innerPadding ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CreamBackground)
-                .padding(innerPadding)
+                .background(WarmCreamBackground)
+                .padding(innerPadding),
+            contentAlignment = Alignment.TopCenter
         ) {
-            if (showMountainHeader) {
-                NatureHeaderBackground(
+            if (showHeaderAccent) {
+                SubtleHeaderBand(
                     modifier = Modifier.align(Alignment.TopCenter),
-                    height = 172.dp
+                    height = 104.dp
                 )
             }
-
-            BotanicalFooterDecoration(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                height = 92.dp
-            )
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .widthIn(max = 480.dp)
                     .verticalScroll(rememberScrollState())
                     .statusBarsPadding()
                     .navigationBarsPadding()
@@ -125,39 +141,70 @@ fun AuthScreenShell(
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (onBackClick != null) {
-                    Box(
+                if (onBackClick != null || topBarTrailing != null) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp),
-                        contentAlignment = Alignment.CenterStart
+                            .padding(top = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        IconButton(
-                            onClick = onBackClick,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = CharcoalText
-                            )
+                        if (onBackClick != null) {
+                            Surface(
+                                shape = CircleShape,
+                                color = WarmStoneSurface,
+                                border = BorderStroke(1.dp, MutedSandSurface),
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                IconButton(
+                                    onClick = onBackClick,
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Back",
+                                        tint = ObsidianInk,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.size(40.dp))
+                        }
+
+                        if (topBarTrailing != null) {
+                            topBarTrailing()
                         }
                     }
-                } else {
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                if (showMountainHeader) {
-                    Spacer(modifier = Modifier.height(52.dp))
-                } else {
                     Spacer(modifier = Modifier.height(20.dp))
+                } else {
+                    Spacer(modifier = Modifier.height(32.dp))
                 }
 
                 content()
 
-                Spacer(modifier = Modifier.height(76.dp))
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
+    }
+}
+
+@Composable
+fun WayMateStepBadge(
+    stepText: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = CircleShape,
+        color = WarmLinenContainer,
+        modifier = modifier
+    ) {
+        Text(
+            text = stepText,
+            style = MaterialTheme.typography.labelMedium,
+            color = DarkUmberInk,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+        )
     }
 }
 
@@ -173,14 +220,14 @@ fun WayMatePrimaryButton(
     Button(
         onClick = onClick,
         enabled = enabled && !isLoading,
-        shape = CircleShape,
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = ForestGreen,
-            contentColor = Color.White,
-            disabledContainerColor = ForestGreen.copy(alpha = 0.55f),
-            disabledContentColor = Color.White.copy(alpha = 0.85f)
+            containerColor = ObsidianPrimary,
+            contentColor = PureWhiteSurface,
+            disabledContainerColor = ObsidianInk.copy(alpha = 0.42f),
+            disabledContentColor = PureWhiteSurface.copy(alpha = 0.85f)
         ),
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
@@ -188,7 +235,7 @@ fun WayMatePrimaryButton(
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
-                color = Color.White,
+                color = PureWhiteSurface,
                 strokeWidth = 2.2.dp
             )
         } else {
@@ -209,6 +256,35 @@ fun WayMatePrimaryButton(
 }
 
 @Composable
+fun WayMateSecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = WarmLinenContainer,
+            contentColor = ObsidianInk,
+            disabledContainerColor = WarmStoneSurface,
+            disabledContentColor = MutedStoneText
+        ),
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
+@Composable
 fun WayMateOutlinedButton(
     text: String,
     onClick: () -> Unit,
@@ -219,13 +295,14 @@ fun WayMateOutlinedButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = CircleShape,
-        border = BorderStroke(1.dp, BorderWarm),
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, BorderTaupe),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = CreamSurface,
-            contentColor = CharcoalText
+            containerColor = PureWhiteSurface,
+            contentColor = ObsidianInk,
+            disabledContentColor = MutedStoneText
         ),
-        contentPadding = PaddingValues(horizontal = 24.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp),
         modifier = modifier
             .fillMaxWidth()
             .height(52.dp)
@@ -237,7 +314,7 @@ fun WayMateOutlinedButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = CharcoalText
+            color = if (enabled) ObsidianInk else MutedStoneText
         )
     }
 }
@@ -249,6 +326,7 @@ fun WayMateTextField(
     placeholder: String,
     leadingIcon: ImageVector,
     modifier: Modifier = Modifier,
+    label: String? = null,
     isPassword: Boolean = false,
     readOnly: Boolean = false,
     errorMessage: String? = null,
@@ -260,6 +338,14 @@ fun WayMateTextField(
     var passwordVisible by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxWidth()) {
+        if (!label.isNullOrBlank()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = WarmUmberSecondary,
+                modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
+            )
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -270,14 +356,14 @@ fun WayMateTextField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = PlaceholderText
+                    color = WarmTaupeAccent
                 )
             },
             leadingIcon = {
                 Icon(
                     imageVector = leadingIcon,
                     contentDescription = null,
-                    tint = if (errorMessage != null) ErrorRed else CharcoalText.copy(alpha = 0.78f),
+                    tint = if (errorMessage != null) ErrorCrimson else WarmUmberSecondary,
                     modifier = Modifier.size(20.dp)
                 )
             },
@@ -289,7 +375,7 @@ fun WayMateTextField(
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Outlined.Visibility else Icons.Outlined.VisibilityOff,
                                 contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                tint = MutedText,
+                                tint = MutedStoneText,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -312,16 +398,16 @@ fun WayMateTextField(
             ),
             shape = RoundedCornerShape(14.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = CreamSurface,
-                unfocusedContainerColor = CreamSurface,
-                disabledContainerColor = CreamSurface,
-                errorContainerColor = CreamSurface,
-                focusedBorderColor = ForestGreen,
-                unfocusedBorderColor = BorderWarm,
-                errorBorderColor = ErrorRed,
-                focusedTextColor = CharcoalText,
-                unfocusedTextColor = CharcoalText,
-                cursorColor = ForestGreen
+                focusedContainerColor = PureWhiteSurface,
+                unfocusedContainerColor = PureWhiteSurface,
+                disabledContainerColor = WarmStoneSurface,
+                errorContainerColor = PureWhiteSurface,
+                focusedBorderColor = ObsidianInk,
+                unfocusedBorderColor = BorderTaupe,
+                errorBorderColor = ErrorCrimson,
+                focusedTextColor = ObsidianInk,
+                unfocusedTextColor = ObsidianInk,
+                cursorColor = ObsidianPrimary
             ),
             modifier = Modifier.fillMaxWidth()
         )
@@ -329,7 +415,7 @@ fun WayMateTextField(
             Text(
                 text = errorMessage,
                 style = MaterialTheme.typography.bodySmall,
-                color = ErrorRed,
+                color = ErrorCrimson,
                 modifier = Modifier.padding(start = 6.dp, top = 4.dp)
             )
         }
@@ -386,17 +472,18 @@ fun OtpSegmentedInput(
                 val char = otp.getOrNull(index)?.toString() ?: ""
                 val isActiveCell = isFocused && (index == otp.length || (otp.length == 6 && index == 5))
                 val borderColor = when {
-                    isError -> ErrorRed
-                    isActiveCell || char.isNotEmpty() -> SageOlive
-                    else -> BorderWarm
+                    isError -> ErrorCrimson
+                    isActiveCell -> ObsidianPrimary
+                    char.isNotEmpty() -> WarmUmberSecondary
+                    else -> BorderTaupe
                 }
                 val borderWidth = if (isActiveCell) 1.8.dp else 1.1.dp
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(56.dp)
-                        .background(CreamSurface, RoundedCornerShape(12.dp))
+                        .height(54.dp)
+                        .background(PureWhiteSurface, RoundedCornerShape(12.dp))
                         .border(borderWidth, borderColor, RoundedCornerShape(12.dp))
                         .clickable { focusRequester.requestFocus() },
                     contentAlignment = Alignment.Center
@@ -404,9 +491,9 @@ fun OtpSegmentedInput(
                     if (char.isNotEmpty()) {
                         Text(
                             text = char,
-                            fontSize = 22.sp,
+                            fontSize = 21.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = CharcoalText,
+                            color = ObsidianInk,
                             textAlign = TextAlign.Center
                         )
                     } else if (isActiveCell) {
@@ -414,7 +501,7 @@ fun OtpSegmentedInput(
                             modifier = Modifier
                                 .width(2.dp)
                                 .height(22.dp)
-                                .background(ForestGreen, RoundedCornerShape(1.dp))
+                                .background(ObsidianPrimary, RoundedCornerShape(1.dp))
                         )
                     }
                 }
@@ -437,21 +524,21 @@ fun ResendOtpTimer(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Resend OTP in ",
+                text = "Resend code in ",
                 style = MaterialTheme.typography.bodyMedium,
-                color = MutedText
+                color = MutedStoneText
             )
             Text(
                 text = String.format(Locale.US, "%02d:%02d", mins, secs),
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = CharcoalText
+                color = ObsidianInk
             )
         }
     } else {
         Text(
-            text = if (isLoading) "Sending OTP..." else "Resend OTP",
+            text = if (isLoading) "Sending code..." else "Resend OTP",
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = ForestGreen,
+            color = ObsidianInk,
             modifier = Modifier
                 .clickable(enabled = !isLoading, onClick = onResendClick)
                 .padding(horizontal = 8.dp, vertical = 4.dp)
@@ -468,18 +555,18 @@ fun OrDivider(modifier: Modifier = Modifier) {
         HorizontalDivider(
             modifier = Modifier.weight(1f),
             thickness = 1.dp,
-            color = BorderWarm
+            color = MutedSandSurface
         )
         Text(
             text = "OR",
             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-            color = MutedText,
+            color = WarmTaupeAccent,
             modifier = Modifier.padding(horizontal = 14.dp)
         )
         HorizontalDivider(
             modifier = Modifier.weight(1f),
             thickness = 1.dp,
-            color = BorderWarm
+            color = MutedSandSurface
         )
     }
 }

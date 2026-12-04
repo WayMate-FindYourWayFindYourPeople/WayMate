@@ -95,7 +95,7 @@ class AuthViewModel @JvmOverloads constructor(
                 it.copy(
                     isRestoringSession = false,
                     isAuthenticated = restored != null,
-                    currentUserEmail = restored?.email ?: rememberedEmail.ifBlank { null },
+                    currentUserEmail = restored?.email,
                     loginEmail = rememberedEmail,
                     rememberMe = rememberMe
                 )
@@ -384,7 +384,13 @@ class AuthViewModel @JvmOverloads constructor(
             _uiState.update { it.copy(isLoading = true, fieldErrors = emptyMap()) }
             when (val res = repository.loginWithGoogle(idToken)) {
                 is AuthResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false, isAuthenticated = true) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isAuthenticated = true,
+                            currentUserEmail = null
+                        )
+                    }
                     fetchCurrentUserId(silent = true)
                     _events.emit(
                         AuthEvent.Navigate(
