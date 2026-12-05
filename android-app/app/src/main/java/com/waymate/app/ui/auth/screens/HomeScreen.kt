@@ -1,58 +1,31 @@
 package com.waymate.app.ui.auth.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.MailOutline
-import androidx.compose.material.icons.outlined.VerifiedUser
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.waymate.app.ui.components.AuthScreenShell
-import com.waymate.app.ui.components.WayMateBrandMark
-import com.waymate.app.ui.components.WayMateOutlinedButton
-import com.waymate.app.ui.components.WayMatePrimaryButton
-import com.waymate.app.ui.theme.BorderTaupe
-import com.waymate.app.ui.theme.DarkUmberInk
-import com.waymate.app.ui.theme.ErrorCrimson
-import com.waymate.app.ui.theme.MutedSandSurface
-import com.waymate.app.ui.theme.MutedStoneText
-import com.waymate.app.ui.theme.ObsidianInk
-import com.waymate.app.ui.theme.PureWhiteSurface
-import com.waymate.app.ui.theme.WarmLinenContainer
-import com.waymate.app.ui.theme.WarmStoneSurface
-import com.waymate.app.ui.theme.WarmUmberSecondary
-import com.waymate.app.ui.theme.WayMateTheme
-import com.waymate.app.ui.theme.WayMateWordmarkStyle
+import com.waymate.app.ui.theme.*
+import kotlinx.coroutines.launch
 
+private enum class RideType { SHARED, PRIVATE }
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     userEmail: String?,
@@ -63,23 +36,28 @@ fun HomeScreen(
     onLogoutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit
 ) {
+    var rideType by remember { mutableStateOf(RideType.SHARED) }
+    var flight by remember { mutableStateOf("") }
+    var airport by remember { mutableStateOf("") }
+    var destination by remember { mutableStateOf("") }
+    var passengers by remember { mutableIntStateOf(1) }
+    var luggage by remember { mutableIntStateOf(0) }
+    var selectedTab by remember { mutableIntStateOf(0) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    val scope = rememberCoroutineScope()
+    val name = userEmail
+        ?.substringBefore('@')
+        ?.replaceFirstChar { it.uppercase() }
+        ?: "there"
 
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            containerColor = PureWhiteSurface,
-            title = {
-                Text(
-                    text = "Delete Account?",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = ObsidianInk
-                )
-            },
+            title = { Text("Delete Account?", color = ObsidianInk) },
             text = {
                 Text(
-                    text = "This permanently deactivates your WayMate account and revokes all active sessions.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    "This permanently deactivates your WayMate account and revokes all active sessions.",
                     color = MutedStoneText
                 )
             },
@@ -90,222 +68,472 @@ fun HomeScreen(
                         onDeleteAccountClick()
                     }
                 ) {
-                    Text("Delete", color = ErrorCrimson, fontWeight = FontWeight.SemiBold)
+                    Text("Delete", color = ErrorCrimson)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel", color = ObsidianInk)
                 }
-            }
+            },
+            containerColor = WarmBeigeSurface
         )
     }
 
-    AuthScreenShell(
-        snackbarHostState = snackbarHostState,
-        showHeaderAccent = true,
-        onBackClick = null
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                WayMateBrandMark(modifier = Modifier.size(44.dp))
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = "WayMate",
-                        style = WayMateWordmarkStyle.copy(fontSize = MaterialTheme.typography.headlineMedium.fontSize),
-                        color = ObsidianInk
+    Scaffold(
+        containerColor = WarmCreamBackground,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            NavigationBar(
+                containerColor = WarmBeigeSurface,
+                tonalElevation = 0.dp
+            ) {
+                val navItems = listOf(
+                    Icons.Outlined.Home to "Home",
+                    Icons.Outlined.Luggage to "My Rides",
+                    Icons.Outlined.MailOutline to "Inbox",
+                    Icons.Outlined.PersonOutline to "Profile"
+                )
+                navItems.forEachIndexed { index, (icon, label) ->
+                    NavigationBarItem(
+                        selected = selectedTab == index,
+                        onClick = { selectedTab = index },
+                        icon = { Icon(icon, contentDescription = label) },
+                        label = { Text(label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedIconColor = ObsidianInk,
+                            selectedTextColor = ObsidianInk,
+                            indicatorColor = WarmStoneSurface,
+                            unselectedIconColor = MutedStoneText,
+                            unselectedTextColor = MutedStoneText
+                        )
                     )
+                }
+            }
+        }
+    ) { insets ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(insets)
+                .background(WarmCreamBackground)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 22.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Account & Session",
-                        style = MaterialTheme.typography.bodySmall,
+                        text = "Good day, $name",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = ObsidianInk,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "Where are we heading today?",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MutedStoneText
                     )
                 }
-            }
 
-            Surface(
-                shape = CircleShape,
-                color = WarmLinenContainer,
-                border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.6f))
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                IconButton(onClick = { }) {
+                    BadgedBox(badge = { Badge(containerColor = ErrorCrimson) }) {
+                        Icon(
+                            imageVector = Icons.Outlined.NotificationsNone,
+                            contentDescription = "Notifications",
+                            tint = ObsidianInk
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.width(4.dp))
+
+                Surface(
+                    shape = CircleShape,
+                    color = WarmStoneSurface,
+                    border = BorderStroke(1.dp, BorderTaupe),
+                    modifier = Modifier.size(42.dp)
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.VerifiedUser,
-                        contentDescription = null,
-                        tint = DarkUmberInk,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Active",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = DarkUmberInk
-                    )
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = name.take(1).uppercase(),
+                            color = ObsidianInk,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(22.dp))
-
-        // Session Identity Card backed strictly by /api/auth/me and local AuthSession
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = PureWhiteSurface,
-            border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.75f)),
-            modifier = Modifier.fillMaxWidth()
-        ) {
             Column(
                 modifier = Modifier
+                    .weight(1f)
                     .fillMaxWidth()
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(horizontal = 18.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Text(
-                    text = "Authenticated Session",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ObsidianInk
-                )
+                // Active ride section is intentionally omitted until an authenticated ride endpoint exists.
 
-                if (!userEmail.isNullOrBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "Plan your ride",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = ObsidianInk,
+                        fontWeight = FontWeight.SemiBold
+                    )
+
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = WarmBeigeSurface,
+                        border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.75f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = WarmStoneSurface,
-                            modifier = Modifier.size(36.dp)
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Outlined.MailOutline,
-                                contentDescription = null,
-                                tint = WarmUmberSecondary,
-                                modifier = Modifier.padding(8.dp)
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                SegmentedButton(
+                                    selected = rideType == RideType.SHARED,
+                                    onClick = { rideType = RideType.SHARED },
+                                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = ObsidianPrimary,
+                                        activeContentColor = WarmCreamBackground,
+                                        activeBorderColor = BorderTaupe,
+                                        inactiveContainerColor = WarmCreamBackground,
+                                        inactiveContentColor = ObsidianInk,
+                                        inactiveBorderColor = BorderTaupe
+                                    ),
+                                    label = { Text("Shared Pool") }
+                                )
+                                SegmentedButton(
+                                    selected = rideType == RideType.PRIVATE,
+                                    onClick = { rideType = RideType.PRIVATE },
+                                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+                                    colors = SegmentedButtonDefaults.colors(
+                                        activeContainerColor = ObsidianPrimary,
+                                        activeContentColor = WarmCreamBackground,
+                                        activeBorderColor = BorderTaupe,
+                                        inactiveContainerColor = WarmCreamBackground,
+                                        inactiveContentColor = ObsidianInk,
+                                        inactiveBorderColor = BorderTaupe
+                                    ),
+                                    label = { Text("Private Cab") }
+                                )
+                            }
+
+                            HomeField(
+                                label = "Flight number",
+                                value = flight,
+                                onValueChange = { flight = it.uppercase() },
+                                icon = Icons.Outlined.Flight,
+                                capitalization = KeyboardCapitalization.Characters
                             )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
+                            HomeField(
+                                label = "Airport / terminal",
+                                value = airport,
+                                onValueChange = { airport = it },
+                                icon = Icons.Outlined.LocationOn
+                            )
+                            HomeField(
+                                label = "Drop destination",
+                                value = destination,
+                                onValueChange = { destination = it },
+                                icon = Icons.Outlined.Place
+                            )
+
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Stepper(
+                                    label = "Passengers",
+                                    value = passengers,
+                                    minimum = 1,
+                                    decrement = { passengers = (passengers - 1).coerceAtLeast(1) },
+                                    increment = { passengers++ },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Stepper(
+                                    label = "Luggage",
+                                    value = luggage,
+                                    minimum = 0,
+                                    decrement = { luggage = (luggage - 1).coerceAtLeast(0) },
+                                    increment = { luggage++ },
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+
+                            Button(
+                                onClick = {
+                                    when {
+                                        flight.isBlank() || airport.isBlank() || destination.isBlank() -> {
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    "Enter your flight, airport, and destination to continue."
+                                                )
+                                            }
+                                        }
+                                        else -> {
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar(
+                                                    "Ride booking is not available yet."
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+                                enabled = !isLoading,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(54.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = ObsidianPrimary,
+                                    contentColor = WarmCreamBackground
+                                )
+                            ) {
+                                if (isLoading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = WarmCreamBackground,
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Text(
+                                        text = if (rideType == RideType.SHARED) {
+                                            "Find Matching Pools"
+                                        } else {
+                                            "Find a Private Cab"
+                                        },
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Icon(
+                                        imageVector = Icons.Outlined.ArrowForward,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+
                             Text(
-                                text = "Email",
+                                text = "Matching and booking will be available when ride services are connected.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MutedStoneText
                             )
-                            Text(
-                                text = userEmail,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                                color = ObsidianInk
-                            )
                         }
                     }
-                    HorizontalDivider(color = MutedSandSurface, thickness = 1.dp)
                 }
 
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = WarmStoneSurface,
-                        modifier = Modifier.size(36.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Badge,
-                            contentDescription = null,
-                            tint = WarmUmberSecondary,
-                            modifier = Modifier.padding(8.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
                         Text(
-                            text = "User ID (/api/auth/me)",
-                            style = MaterialTheme.typography.bodySmall,
+                            text = "Open pools",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = ObsidianInk,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = "Departing soon",
+                            style = MaterialTheme.typography.labelMedium,
                             color = MutedStoneText
                         )
-                        Text(
-                            text = userId ?: "Tap Verify Session to fetch from server",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = ObsidianInk
-                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = WarmBeigeSurface,
+                            border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.7f)),
+                            modifier = Modifier.width(260.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.FlightTakeoff,
+                                    contentDescription = null,
+                                    tint = WarmUmberSecondary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Text(
+                                    text = "No open pools yet",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = ObsidianInk
+                                )
+                                Text(
+                                    text = "Published pools departing soon will appear here.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MutedStoneText
+                                )
+                            }
+                        }
                     }
                 }
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = WarmStoneSurface,
+                    border = BorderStroke(1.dp, BorderTaupe.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Account",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ObsidianInk,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = userEmail.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MutedStoneText
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = onRefreshSessionClick,
+                                enabled = !isLoading
+                            ) {
+                                Text("Refresh", color = ObsidianInk)
+                            }
+                            TextButton(
+                                onClick = onLogoutClick,
+                                enabled = !isLoading
+                            ) {
+                                Text("Log out", color = ObsidianInk)
+                            }
+                            TextButton(
+                                onClick = { showDeleteDialog = true },
+                                enabled = !isLoading
+                            ) {
+                                Text("Delete account", color = ErrorCrimson)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
             }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = WarmStoneSurface,
-            border = BorderStroke(1.dp, MutedSandSurface),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = "Your account session is authenticated. Airport ride pooling and profile endpoints are pending backend implementation.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MutedStoneText,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.padding(14.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        WayMatePrimaryButton(
-            text = "Verify Session",
-            onClick = onRefreshSessionClick,
-            isLoading = isLoading,
-            showArrow = false
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        WayMateOutlinedButton(
-            text = "Log Out",
-            onClick = onLogoutClick,
-            enabled = !isLoading
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        TextButton(
-            onClick = { showDeleteDialog = true },
-            enabled = !isLoading
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.DeleteOutline,
-                contentDescription = null,
-                tint = ErrorCrimson,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-            Text(
-                text = "Delete Account",
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = ErrorCrimson
-            )
         }
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun HomeField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    icon: ImageVector,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        leadingIcon = { Icon(icon, contentDescription = null) },
+        singleLine = true,
+        shape = RoundedCornerShape(14.dp),
+        keyboardOptions = KeyboardOptions(capitalization = capitalization),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = ObsidianInk,
+            unfocusedBorderColor = BorderTaupe,
+            focusedLabelColor = ObsidianInk,
+            unfocusedLabelColor = MutedStoneText,
+            focusedLeadingIconColor = ObsidianInk,
+            unfocusedLeadingIconColor = MutedStoneText,
+            focusedTextColor = ObsidianInk,
+            unfocusedTextColor = ObsidianInk,
+            cursorColor = ObsidianInk
+        )
+    )
+}
+
+@Composable
+private fun Stepper(
+    label: String,
+    value: Int,
+    minimum: Int,
+    decrement: () -> Unit,
+    increment: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MutedStoneText
+        )
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = WarmCreamBackground,
+            border = BorderStroke(1.dp, BorderTaupe)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                IconButton(
+                    onClick = decrement,
+                    enabled = value > minimum,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Remove,
+                        contentDescription = "Decrease $label",
+                        tint = ObsidianInk
+                    )
+                }
+                Text(
+                    text = value.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = ObsidianInk,
+                    fontWeight = FontWeight.SemiBold
+                )
+                IconButton(
+                    onClick = increment,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = "Increase $label",
+                        tint = ObsidianInk
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
 private fun HomeScreenPreview() {
     WayMateTheme {
         HomeScreen(
             userEmail = "traveler@waymate.app",
-            userId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            userId = null,
             isLoading = false,
-            snackbarHostState = SnackbarHostState(),
+            snackbarHostState = remember { SnackbarHostState() },
             onRefreshSessionClick = {},
             onLogoutClick = {},
             onDeleteAccountClick = {}
